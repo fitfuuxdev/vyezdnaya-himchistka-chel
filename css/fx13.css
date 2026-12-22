@@ -1,0 +1,74 @@
+/* ============================================================================
+   FX13 — редакционная огранка сайтов части 10 (Красноярск, клининг).
+   Никаких «нейро-слоп» украшений: только типографика, линейки, ритм, строгая
+   бегущая строка и спокойные живые состояния. Всё остальное — авторские
+   шаблоны и движок app.js (3D-наклон, параллакс, split-заголовки, ken burns).
+   ============================================================================ */
+
+/* ---------- 1. Типографика и ритм ---------- */
+
+body h1 {
+  font-size: clamp(44px, 6.2vw, 92px);
+  line-height: .96;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+body h2 {
+  font-size: clamp(34px, 4.4vw, 60px);
+  line-height: 1.03;
+  letter-spacing: -.024em;
+  text-wrap: balance;
+}
+body .lead { font-size: clamp(16px, 1.2vw, 18px); line-height: 1.62; }
+
+body .sec {
+  padding-top: clamp(64px, 7vw, 112px);
+  padding-bottom: clamp(64px, 7vw, 112px);
+}
+
+/* заголовок секции с тонкой линейкой сверху — журнальная рубрика */
+body .sh {
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  margin-bottom: 34px;
+}
+
+/* табличные цифры в полосе фактов */
+body .strip b { font-variant-numeric: tabular-nums; }
+
+/* ---------- 2. Бегущая строка: плотнее, крупнее, с контурными словами ---------- */
+
+body .fx-mq {
+  font-size: clamp(15px, 1.7vw, 22px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
+}
+body .fx-mq-g { gap: 2em; }
+body .fx-mq-g > span:nth-of-type(even) {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--mq-fg, #111);
+}
+
+/* ---------- 3. Кнопки: спокойный подъём ---------- */
+
+body .btn {
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s ease,
+              background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+body .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -18px rgba(0, 0, 0, .55); }
+
+/* ---------- 4. Карточки: мягкий отклик ---------- */
+
+body .rev, body .srv, body .svc, body .step, body .fact {
+  transition: transform .4s cubic-bezier(.2, .8, .2, 1), box-shadow .4s ease;
+}
+
+/* ---------- 5. Малые экраны ---------- */
+
+@media (max-width: 760px) {
+  body .sec { padding-top: 56px; padding-bottom: 56px; }
+}
+@media (max-width: 480px) {
+  body h1 { font-size: clamp(38px, 10.4vw, 52px); }
+  body h2 { font-size: clamp(28px, 8vw, 40px); }
+}

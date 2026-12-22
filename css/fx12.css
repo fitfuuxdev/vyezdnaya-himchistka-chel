@@ -1,0 +1,370 @@
+/* ============================================================================
+   FX12 — «живой слой» для сайтов части 10 (Красноярск, клининг)
+   Кинетика героя, атмосферные орнаменты, коллаж-фото, вращающийся штамп,
+   крупная типографика, рисующееся подчёркивание, свечение кнопок,
+   «призрачные» номера секций, гигантское слово в подвале.
+   Все правила начинаются с body, чтобы перекрывать стили шаблонов.
+   ============================================================================ */
+
+:root { --v12-onfx: #fff; }
+
+/* ---------- 1. Типографика и общая атмосфера ---------- */
+
+body { position: relative; }
+
+/* плёночное зерно поверх всего — едва заметная текстура, даёт «печатность» */
+body::after {
+  content: "";
+  position: fixed; inset: 0; z-index: 9997; pointer-events: none;
+  opacity: .06;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+body ::selection { background: var(--fx1); color: var(--v12-onfx); }
+
+body h1 {
+  font-size: clamp(44px, 6.4vw, 96px);
+  line-height: .95;
+  letter-spacing: -.028em;
+  text-wrap: balance;
+}
+body h2 {
+  font-size: clamp(34px, 4.6vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -.022em;
+  text-wrap: balance;
+}
+
+/* акцентное слово в заголовке: рисующаяся подсветка-мазок */
+body { z-index: auto; }
+body .svc-grid, body .srvs { position: relative; }
+
+body h1 em, body h2 em { position: relative; display: inline-block; z-index: 0; }
+body h1 em::after, body h2 em::after {
+  content: "";
+  position: absolute; left: -.05em; right: -.05em; bottom: .015em; height: .14em;
+  background: var(--v12-g1);
+  opacity: .95; border-radius: 3px; z-index: -1;
+  transform-origin: 0 50%;
+  transition: transform 1s cubic-bezier(.16, .84, .24, 1) .35s;
+  pointer-events: none;
+}
+html.js body h1[data-split]:not(.in) em::after,
+html.js body h2[data-split]:not(.in) em::after { transform: scaleX(0); }
+
+body .lead { font-size: clamp(16px, 1.22vw, 18.5px); line-height: 1.62; opacity: .92; }
+body .lead mark { font-weight: 700; }
+
+/* список-чипсы под кнопками: лёгкий подъём на ховере */
+body .hl span { transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+body .hl span:hover { transform: translateY(-2px); }
+
+/* ---------- 2. Кнопки: блик и свечение ---------- */
+
+body .btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: transform .28s cubic-bezier(.2, .8, .2, 1), box-shadow .28s ease,
+              background-color .25s ease, color .25s ease, border-color .25s ease;
+}
+body .btn:hover {
+  box-shadow: 0 16px 30px -18px color-mix(in srgb, var(--fx1) 45%, transparent);
+}
+body .btn::after {
+  content: "";
+  position: absolute; top: -70%; bottom: -70%; left: -30%; width: 24%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+  transform: translateX(-160%) skewX(-20deg);
+  transition: transform .9s ease;
+  pointer-events: none; z-index: 1;
+}
+body .btn:hover::after { transform: translateX(620%) skewX(-20deg); }
+
+/* ---------- 3. Герой: арт-слой (орбы, орнамент, искры, кольцо) ---------- */
+
+body .hero { position: relative; isolation: isolate; }
+body .hero > .wrap, body .hero > .fx-mq, body .hero > .strip {
+  position: relative; z-index: 2;
+}
+body .hero > .hg { position: relative; z-index: 4; }
+
+body .hero > .v12-art {
+  position: absolute; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+
+body .v12-art .v12-orb {
+  position: absolute; border-radius: 50%; filter: blur(64px);
+  opacity: .5; will-change: transform;
+  animation: v12drift 16s ease-in-out infinite alternate;
+}
+body .v12-art .v12-orb--a {
+  width: 54vmin; height: 54vmin; left: -14vmin; top: -20vmin;
+  background: radial-gradient(circle at 50% 50%, var(--v12-g1), transparent 68%);
+  opacity: .55;
+}
+body .v12-art .v12-orb--b {
+  width: 46vmin; height: 46vmin; right: -12vmin; top: -4vmin;
+  background: radial-gradient(circle at 50% 50%, var(--v12-g2), transparent 68%);
+  opacity: .55; animation-duration: 21s; animation-direction: alternate-reverse;
+}
+body .v12-art .v12-orb--c {
+  width: 40vmin; height: 40vmin; left: 30%; bottom: -24vmin;
+  background: radial-gradient(circle at 50% 50%, var(--v12-g3), transparent 70%);
+  opacity: .38; animation-duration: 25s;
+}
+@keyframes v12drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(4vmin, -3vmin, 0) scale(1.14); }
+}
+
+/* кольцо-орбита */
+body .v12-art .v12-ring { display: none; }
+@media (min-width: 1080px) {
+  body .v12-art .v12-ring {
+    display: block; position: absolute; width: 38vmin; height: 38vmin;
+    right: -9vmin; top: -10vmin; border-radius: 50%;
+    border: 1.5px dashed color-mix(in srgb, var(--fx1) 55%, transparent);
+    opacity: .55; animation: v12spin 52s linear infinite;
+  }
+}
+@keyframes v12spin { to { transform: rotate(360deg); } }
+
+/* орнамент-фон: свой у каждого сайта (data-v12-decor) */
+body .v12-art::before { content: ""; position: absolute; inset: 0; pointer-events: none; }
+
+body[data-v12-decor="dots"] .v12-art::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--fx1) 58%, transparent) 1.5px, transparent 1.9px);
+  background-size: 24px 24px; opacity: .5;
+  -webkit-mask-image: radial-gradient(62% 74% at 88% 12%, #000, transparent 72%);
+  mask-image: radial-gradient(62% 74% at 88% 12%, #000, transparent 72%);
+}
+body[data-v12-decor="grid"] .v12-art::before {
+  background-image: linear-gradient(color-mix(in srgb, var(--fx1) 26%, transparent) 1px, transparent 1px),
+                    linear-gradient(90deg, color-mix(in srgb, var(--fx1) 26%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px; opacity: .55;
+  -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 10%, transparent 88%);
+}
+body[data-v12-decor="stripes"] .v12-art::before {
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--fx1) 22%, transparent) 0 10px, transparent 10px 28px);
+  opacity: .6;
+  -webkit-mask-image: radial-gradient(66% 82% at 6% 100%, #000, transparent 72%);
+  mask-image: radial-gradient(66% 82% at 6% 100%, #000, transparent 72%);
+}
+body[data-v12-decor="rays"] .v12-art::before {
+  background: repeating-conic-gradient(from 0deg at 84% 20%, color-mix(in srgb, var(--fx1) 30%, transparent) 0deg 5deg, transparent 5deg 18deg);
+  opacity: .55;
+  -webkit-mask-image: radial-gradient(46% 58% at 84% 20%, #000, transparent 72%);
+  mask-image: radial-gradient(46% 58% at 84% 20%, #000, transparent 72%);
+}
+body[data-v12-decor="rings"] .v12-art::before {
+  background: repeating-radial-gradient(circle at 88% 16%, transparent 0 30px, color-mix(in srgb, var(--fx1) 34%, transparent) 30px 32px);
+  opacity: .55;
+  -webkit-mask-image: radial-gradient(58% 66% at 88% 16%, #000 20%, transparent 76%);
+  mask-image: radial-gradient(58% 66% at 88% 16%, #000 20%, transparent 76%);
+}
+body[data-v12-decor="halftone"] .v12-art::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--fx1) 55%, transparent) 2.2px, transparent 2.6px);
+  background-size: 13px 13px; opacity: .4;
+  -webkit-mask-image: radial-gradient(44% 60% at 4% 24%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(44% 60% at 4% 24%, #000 10%, transparent 70%);
+}
+body[data-v12-decor="waves"] .v12-art::before {
+  background: repeating-radial-gradient(circle at 0% 100%, transparent 0 40px, color-mix(in srgb, var(--fx1) 30%, transparent) 40px 42px);
+  opacity: .55;
+  -webkit-mask-image: linear-gradient(0deg, #000 10%, transparent 72%);
+  mask-image: linear-gradient(0deg, #000 10%, transparent 72%);
+}
+body[data-v12-decor="zigzag"] .v12-art::before {
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--fx1) 26%, transparent) 25%, transparent 25%) 0 0 / 26px 26px,
+    linear-gradient(225deg, color-mix(in srgb, var(--fx1) 26%, transparent) 25%, transparent 25%) 0 0 / 26px 26px;
+  opacity: .6;
+  -webkit-mask-image: radial-gradient(58% 66% at 92% 92%, #000, transparent 70%);
+  mask-image: radial-gradient(58% 66% at 92% 92%, #000, transparent 70%);
+}
+body[data-v12-decor="confetti"] .v12-art::before {
+  background-image:
+    radial-gradient(circle at 14% 26%, var(--fx1) 0 4px, transparent 5px),
+    radial-gradient(circle at 38% 12%, var(--fx2) 0 3px, transparent 4px),
+    radial-gradient(circle at 62% 30%, var(--fx1) 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 26% 64%, var(--fx2) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 74% 58%, var(--fx1) 0 3px, transparent 4px),
+    radial-gradient(circle at 88% 22%, var(--fx2) 0 4px, transparent 5px);
+  background-size: 300px 300px; opacity: .55;
+  -webkit-mask-image: radial-gradient(70% 80% at 80% 20%, #000, transparent 80%);
+  mask-image: radial-gradient(70% 80% at 80% 20%, #000, transparent 80%);
+}
+body[data-v12-decor="bubbles"] .v12-art::before {
+  background-image:
+    radial-gradient(circle at 84% 14%, transparent 0 26px, color-mix(in srgb, var(--fx1) 40%, transparent) 27px 30px, transparent 31px),
+    radial-gradient(circle at 70% 8%, transparent 0 10px, color-mix(in srgb, var(--fx2) 45%, transparent) 11px 13px, transparent 14px),
+    radial-gradient(circle at 4% 86%, transparent 0 34px, color-mix(in srgb, var(--fx1) 34%, transparent) 35px 38px, transparent 39px),
+    radial-gradient(circle at 16% 96%, transparent 0 12px, color-mix(in srgb, var(--fx2) 45%, transparent) 13px 15px, transparent 16px);
+  background-size: 420px 420px; opacity: .7;
+}
+body[data-v12-decor="stars"] .v12-art::before {
+  background-image:
+    radial-gradient(circle at 18% 22%, var(--fx1) 0 1.6px, transparent 2.2px),
+    radial-gradient(circle at 54% 10%, var(--fx2) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle at 82% 34%, var(--fx1) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 34% 72%, var(--fx2) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 70% 86%, var(--fx1) 0 1.2px, transparent 1.8px);
+  background-size: 260px 260px; opacity: .7;
+  -webkit-mask-image: radial-gradient(78% 86% at 78% 22%, #000, transparent 82%);
+  mask-image: radial-gradient(78% 86% at 78% 22%, #000, transparent 82%);
+}
+
+/* искры */
+body .v12-art .v12-spark {
+  position: absolute; width: var(--s, 22px); height: var(--s, 22px);
+  color: var(--fx1); opacity: .85;
+  animation: v12twinkle 3.8s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--fx1) 65%, transparent));
+}
+body .v12-art .v12-spark path { fill: currentColor; }
+body .v12-art .v12-spark.s1 { left: 44%; top: 11%; --s: 26px; animation-delay: -.5s; }
+body .v12-art .v12-spark.s2 { right: 4%; top: 8%; --s: 18px; animation-delay: -1.7s; color: var(--fx2); }
+body .v12-art .v12-spark.s3 { left: 3%; bottom: 24%; --s: 16px; animation-delay: -2.6s; }
+@keyframes v12twinkle {
+  0%, 100% { transform: scale(.72) rotate(0deg); opacity: .45; }
+  50%      { transform: scale(1.18) rotate(45deg); opacity: 1; }
+}
+
+/* ---------- 4. Коллаж-фото и вращающийся штамп у героя ---------- */
+
+body .hg { position: relative; }
+body .hg > .hm { position: relative; z-index: 2; }
+
+body .hg > .v12-photo {
+  position: absolute; z-index: 3; right: 37%; bottom: 12px;
+  width: clamp(104px, 11.5vw, 176px); margin: 0; padding: 7px 7px 22px;
+  background: #fff; border-radius: 8px;
+  box-shadow: 0 26px 46px -18px rgba(0, 0, 0, .55);
+  transform: rotate(-5deg);
+  display: none; pointer-events: none;
+  transition: transform .5s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+body .hg > .v12-photo img {
+  display: block; width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; border-radius: 3px;
+}
+body .hg > .v12-photo::before {
+  content: ""; position: absolute; left: 50%; top: -11px; width: 54px; height: 20px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: color-mix(in srgb, var(--fx1) 55%, #fff); opacity: .85; border-radius: 2px;
+}
+
+body .hg > .v12-stamp {
+  position: absolute; z-index: 4; right: -6px; bottom: 0;
+  width: clamp(96px, 10vw, 132px); height: auto; display: none;
+  pointer-events: none;
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .3));
+  animation: v12spin 28s linear infinite;
+  will-change: transform;
+}
+body .v12-stamp text {
+  font-family: var(--body, Arial, sans-serif);
+  font-weight: 700; font-size: 10px; letter-spacing: 1.2px;
+  fill: var(--v12-onfx);
+}
+body .v12-stamp .v12-stamp-star { fill: var(--v12-onfx); }
+
+@media (min-width: 1080px) {
+  body .hg > .v12-photo { display: block; }
+  body .hg > .v12-stamp { display: block; }
+}
+
+/* ---------- 5. Секции: ритм и «призрачные» номера ---------- */
+
+body { counter-reset: v12sec; }
+body .sec { padding-top: clamp(64px, 7vw, 112px); padding-bottom: clamp(64px, 7vw, 112px); }
+body .sh { position: relative; counter-increment: v12sec; }
+body .sh > div:first-child { position: relative; isolation: isolate; }
+body .sh > div:first-child::before {
+  content: counter(v12sec, decimal-leading-zero);
+  position: absolute; left: -.06em; top: -.5em; z-index: 0;
+  font: 800 clamp(72px, 8.6vw, 136px)/1 var(--disp, Arial, sans-serif);
+  letter-spacing: -.06em; color: var(--fx1); opacity: .15;
+  pointer-events: none; user-select: none;
+}
+body .sh > div:first-child > h2,
+body .sh > div:first-child > .kn { position: relative; z-index: 1; }
+
+/* ---------- 6. Бегущая строка ---------- */
+
+body .fx-mq {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+}
+body .fx-mq-g i { display: inline-block; animation: v12spin 7s linear infinite; }
+
+/* ---------- 7. Галерея и отзывы: мелкие живые штрихи ---------- */
+
+body .gal { gap: 16px; }
+body .gal .gt { will-change: transform; }
+
+body .rev { transition: transform .5s cubic-bezier(.2, .8, .2, 1), box-shadow .45s ease; }
+body .revs .rev:nth-child(3n+2) { --v12rot: .5deg; }
+
+/* карточки услуг: лёгкий подъём */
+body .srv, body .svc, body .step, body .fact, body .pcard, body .pack, body .type, body .unit {
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), box-shadow .45s ease;
+}
+
+/* ---------- 8. Подвал: гигантское слово и вертикальная подпись ---------- */
+
+body .ftr { overflow: hidden; position: relative; }
+body .v12-word {
+  display: block; text-align: center; white-space: nowrap;
+  font: 800 clamp(56px, 15.5vw, 236px)/.82 var(--disp, Arial, sans-serif);
+  letter-spacing: -.045em; text-transform: uppercase;
+  color: currentColor; opacity: .1; pointer-events: none; user-select: none;
+  margin-top: 26px; transform: translateY(.1em);
+}
+
+body .v12-side { display: none; }
+@media (min-width: 1240px) {
+  body .v12-side {
+    display: flex; align-items: center; gap: 14px;
+    position: fixed; left: 18px; bottom: 96px; z-index: 60;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 600 10px/1 var(--body, Arial, sans-serif);
+    letter-spacing: .32em; text-transform: uppercase;
+    color: var(--mut, #666); opacity: .62; pointer-events: none;
+  }
+  body .v12-side::before { content: ""; display: block; width: 1px; height: 46px; background: currentColor; opacity: .6; }
+}
+
+/* ---------- 9. Адаптив ---------- */
+
+@media (max-width: 1080px) {
+  body .v12-art .v12-spark.s1 { left: auto; right: 46%; top: 6%; }
+}
+@media (max-width: 760px) {
+  body .sec { padding-top: 56px; padding-bottom: 56px; }
+  body .sh > div:first-child::before { font-size: 58px; top: -.52em; opacity: .12; }
+  body .v12-art .v12-orb--a { width: 80vw; height: 80vw; }
+  body .v12-art .v12-orb--b { width: 70vw; height: 70vw; }
+  body .v12-art .v12-spark.s1 { display: none; }
+  body .v12-word { font-size: 17vw; margin-top: 18px; }
+}
+@media (max-width: 480px) {
+  body h1 { font-size: clamp(38px, 11vw, 52px); }
+  body h2 { font-size: clamp(28px, 8.4vw, 40px); }
+  body .sh > div:first-child::before { font-size: 44px; top: -.46em; }
+  body .v12-art .v12-spark.s3 { display: none; }
+}
+
+/* ---------- 10. Уважение к prefers-reduced-motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  body .v12-art .v12-orb,
+  body .v12-art .v12-ring,
+  body .v12-art .v12-spark,
+  body .hg > .v12-stamp,
+  body .fx-mq-g i { animation: none !important; }
+  body h1 em::after, body h2 em::after { transition: none; transform: none !important; }
+  body .btn::after { display: none; }
+}
